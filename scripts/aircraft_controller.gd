@@ -1,6 +1,8 @@
 extends Node
 class_name AircraftController
 
+@export var is_engine_on: bool = true
+
 @export var aircraft_physics: AircraftPhysics
 @export var pitch_surfaces: Array[AeroSurface]  # coda
 @export var roll_surfaces: Array[AeroSurface]   # ali
@@ -31,16 +33,24 @@ func _process(delta):
 	for surface in yaw_surfaces:
 		surface.set_flap_angle(yaw_input * current_deflection)
 
+	var phys := aircraft_physics
+
 	if Input.is_action_pressed("throttle_up"):
-		aircraft_physics.thrust += throttle_step * delta
-	elif Input.is_action_pressed("throttle_down"):
-		aircraft_physics.thrust -= throttle_step * delta
-	else : 
-		if aircraft_physics.thrust < aircraft_physics.base_thrust:
-			aircraft_physics.thrust+=throttle_step/2*delta
-		if aircraft_physics.thrust > aircraft_physics.base_thrust:
-			aircraft_physics.thrust-=throttle_step/2*delta
-	aircraft_physics.thrust = clamp(aircraft_physics.thrust, 0.0, aircraft_physics.max_thrust) # 15000.0 is max_thrust
+		is_engine_on = true
+		phys.thrust += throttle_step * delta
+	elif is_engine_on:
+		if Input.is_action_pressed("throttle_down"):
+			phys.thrust -= throttle_step * delta
+		else:
+			# ritorno verso la spinta di base solo a motore acceso
+			phys.thrust = move_toward(phys.thrust, phys.base_thrust, throttle_step * 0.5 * delta)
+
+	if is_engine_on:
+		phys.thrust = clampf(phys.thrust, 0.0, phys.max_thrust)
+		if phys.thrust <= 0.0:
+			is_engine_on = false
+	else:
+		phys.thrust = move_toward(phys.thrust, 0.0, throttle_step * delta)
 	
 	if Input.is_action_pressed("airbrake"):
 		aircraft_physics.is_airbrake_deployed = true

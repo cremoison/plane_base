@@ -11,7 +11,35 @@ var current_pitch_input : float = 0.0
 @export var is_engine_on : bool = true
 @export var _mass : float = 1000.0 # kg
 
+@export_group("Aerodynamics & Stall")
+@export var reference_speed : float = 40.0 # Velocita' (m/s) a cui il pitch_torque e' al 100%
+@export var stall_speed : float = 18.0 # Velocita' di stallo (m/s) a 1 g con aereo scarico. Cresce con il carico (massa)
+@export var stall_nose_drop_torque : float = 12000.0 # Coppia massima che butta giu' il muso in stallo
+@export var slip_alignment_factor : float = 1.5 # k_aderenza (si riduce a zero durante lo stallo)
+## Se attivo, le forze aerodinamiche sono la media tra quelle allo stato attuale
+## e quelle calcolate sullo stato predetto a fine step (substep di predizione).
+@export var use_substep_prediction : bool = true
+
+@export_group("Stall model")
+@export var critical_aoa_deg : float = 16.0 # angolo d'attacco critico: oltre, l'ala stalla
+@export var stall_aoa_width_deg : float = 4.0 # ampiezza della transizione (da "ancora ok" a "stallo pieno")
+@export var stall_hysteresis_deg : float = 4.0 # per uscire dallo stallo l'AoA deve scendere sotto critico - isteresi
+@export var stall_warning_margin_deg : float = 3.0 # il buffeting inizia questi gradi prima dello stallo
+@export_range(0.0, 1.0) var stall_lift_loss : float = 0.6 # frazione di portanza persa a stallo pieno
+@export var stall_drag_k : float = 2.0 # N / (m/s)^2, resistenza extra a stallo pieno
+@export var stall_onset_rate : float = 4.0 # 1/s, quanto in fretta si sviluppa lo stallo
+@export var stall_recovery_rate : float = 1.5 # 1/s, quanto in fretta si esce dallo stallo
+@export var wing_drop_torque : float = 6000.0 # N*m, caduta d'ala (asimmetria dello stallo)
+@export var buffet_torque : float = 1500.0 # N*m, vibrazioni prima e durante lo stallo
+
+@export_group("Ground & Brakes")
+@export var airbrake_strength: float = 2.0
+var is_airbrake_deployed = false
+@export var ground_steering_torque: float = 4000.0
+var current_yaw_input: float = 0.0
+
 signal warning_triggered(message: String)
+signal stall_state_changed(stalled: bool)
 
 var environment_wind: Vector3 = Vector3.ZERO
 
@@ -19,26 +47,24 @@ var base_mass: float
 var base_com: Vector3
 var current_cargo: CargoConfig
 
-@export var airbrake_strength: float = 2.0
-var is_airbrake_deployed = false
-
-@export var ground_steering_torque: float = 4000.0
-var current_yaw_input: float = 0.0
-
-@export var slip_alignment_factor : float = 1.5 # k_aderenza
-
 var aero_surfaces : Array[AeroSurface] = []
+
+# Stato dello stallo (leggibile da HUD / camera)
+var stall_amount : float = 0.0 # 0 = volo normale, 1 = stallo completo
+var buffet_level : float = 0.0 # 0..1, per far tremare la camera / far suonare l'allarme
+var is_stalled : bool = false
+var aoa_deg : float = 0.0 # angolo d'attacco
+var sideslip_deg : float = 0.0 # angolo di derapata
+var _wing_drop_dir : float = 1.0 # +1 = cade l'ala destra, -1 = la sinistra
 
 # Variabile per il gizmo
 var _com_gizmo: MeshInstance3D
 
 func _ready() -> void:
-	#thrust = 30000
 	base_mass = _mass
 	mass = base_mass
-
 	base_com = center_of_mass
-	#linear_velocity = -global_transform.basis.z * 50.0
+
 	if Engine.is_editor_hint():
 		_setup_com_gizmo()
 	else:
@@ -46,7 +72,7 @@ func _ready() -> void:
 			_com_gizmo.queue_free() 
 		find_aero_surfaces(self)
 
-		# mission manager
+		# Mission manager
 		MissionManager.order_started.connect(_on_order_started)
 		MissionManager.order_completed.connect(_on_order_ended)
 		MissionManager.order_abandoned.connect(_on_order_ended)
@@ -78,34 +104,32 @@ func _setup_com_gizmo() -> void:
 		_com_gizmo = MeshInstance3D.new()
 		
 		var sphere = SphereMesh.new()
-		sphere.radius = 0.1 # Dimensione della sfera (puoi regolarla)
+		sphere.radius = 0.1
 		sphere.height = 0.2
 		
 		var mat = StandardMaterial3D.new()
 		mat.albedo_color = Color(1.0, 0.5, 0.0, 0.8) # Arancione traslucido
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-
 		mat.no_depth_test = true
 
 		sphere.surface_set_material(0, mat)
 		
 		_com_gizmo.mesh = sphere
 		add_child(_com_gizmo)
-		# Nascondiamo la Mesh dalla gerarchia dell'editor
 		_com_gizmo.owner = null
 
-func find_aero_surfaces(node: Node):
+func find_aero_surfaces(node: Node) -> void:
 	for child in node.get_children():
 		if child is AeroSurface:
 			aero_surfaces.append(child)
 		find_aero_surfaces(child)
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	var forward_dir = -global_transform.basis.z
 	if Engine.is_editor_hint():
 		return
 
+	var forward_dir := -global_transform.basis.z
 	var thrust_force : Vector3 = forward_dir * thrust if is_engine_on else Vector3.ZERO
 
 	# Forze aerodinamiche allo stato attuale
@@ -114,7 +138,6 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var aero_torque : Vector3 = aero_now.torque
 
 	if use_substep_prediction:
-		# Substep: predico velocita' lineare e angolare a fine step...
 		var dt := state.step
 		var predicted_lin_vel : Vector3 = state.linear_velocity \
 			+ (aero_force + thrust_force) * state.inverse_mass * dt \
@@ -122,43 +145,163 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		var predicted_ang_vel : Vector3 = state.angular_velocity \
 			+ state.inverse_inertia_tensor * aero_torque * dt
 
-		# ...ricalcolo le forze nello stato predetto e faccio la media
 		var aero_pred := _calculate_aero(state, predicted_lin_vel, predicted_ang_vel)
 		aero_force = (aero_now.force + aero_pred.force) * 0.5
 		aero_torque = (aero_now.torque + aero_pred.torque) * 0.5
 
+	# --- STALLO: aggiorna lo stato e applicalo alle forze aerodinamiche ---
+	var air_velocity := state.linear_velocity - environment_wind
+	var forward_air_speed := maxf(0.0, air_velocity.dot(forward_dir))
+
+	_update_stall(state, air_velocity, forward_air_speed)
+	aero_force = _apply_stall_to_forces(aero_force, air_velocity)
+
 	state.apply_central_force(thrust_force + aero_force)
 	state.apply_torque(aero_torque)
-	state.apply_torque(global_transform.basis.x * -current_pitch_input * pitch_torque)
 
-	var current_velocity = state.linear_velocity
-	var speed = current_velocity.length()
+	# --- COMANDO DI PITCH ---
+	# L'autorita' dei comandi dipende dal flusso d'aria sulle superfici
+	var speed_ratio := forward_air_speed / reference_speed
+	var control_authority := clampf(speed_ratio * speed_ratio, 0.02, 1.2)
+	state.apply_torque(global_transform.basis.x * -current_pitch_input * pitch_torque * control_authority)
+
+	# --- COPPIE DI STALLO (muso che cade, caduta d'ala, buffeting) ---
+	_apply_stall_torques(state, forward_dir, air_velocity.length())
+
+	# --- ALLINEAMENTO DELLA VELOCITA' AL MUSO ---
+	# In stallo l'ala non genera piu' la forza che "piega" la traiettoria: l'aereo
+	# continua per inerzia e il muso non trascina piu' la velocita'.
+	var current_velocity := state.linear_velocity
+	var speed := current_velocity.length()
 
 	if speed > 2.0:
-		var target_velocity = forward_dir * speed
-		state.linear_velocity = current_velocity.lerp(target_velocity, slip_alignment_factor * state.step)
+		var target_velocity := forward_dir * speed
+		var alignment := slip_alignment_factor * (1.0 - stall_amount)
+		state.linear_velocity = current_velocity.lerp(target_velocity, alignment * state.step)
 
 	if state.get_contact_count() > 0 and current_yaw_input != 0.0:
-		var _speed = state.linear_velocity.length()
-		var steering_damping = clamp(15.0 / (_speed+ 1.0),0.1, 1.0)
-
-		var up_direction = global_transform.basis.y
-
+		var steering_damping := clampf(15.0 / (speed + 1.0), 0.1, 1.0)
+		var up_direction := global_transform.basis.y
 		state.apply_torque(up_direction * -current_yaw_input * ground_steering_torque * steering_damping)
 
 	if is_airbrake_deployed:
 		state.linear_velocity = state.linear_velocity.lerp(Vector3.ZERO, airbrake_strength * state.step)
 
-## Se attivo, le forze aerodinamiche sono la media tra quelle allo stato attuale
-## e quelle calcolate sullo stato predetto a fine step (substep di predizione).
-@export var use_substep_prediction : bool = true
+# ---------------------------------------------------------------------------
+# MODELLO DI STALLO
+# Lo stallo scatta se vale UNO di questi due criteri:
+#   1) angolo d'attacco oltre il critico (anche ad alta velocita': stallo accelerato)
+#   2) velocita' sotto la stallo-speed, che sale con il peso (carico)
+# stall_amount sale in fretta e scende piano (con isteresi sull'AoA): si esce dallo
+# stallo solo abbassando il muso e riprendendo velocita'.
+# ---------------------------------------------------------------------------
+func _update_stall(state: PhysicsDirectBodyState3D, air_velocity: Vector3, forward_air_speed: float) -> void:
+	var target := 0.0
+	var pre_stall := 0.0 # 0..1, avvicinamento allo stallo (per il buffeting)
+
+	# A terra non si stalla
+	if state.get_contact_count() == 0:
+		# Angoli del flusso nel sistema del velivolo (il muso e' -Z, l'alto e' +Y)
+		if air_velocity.length_squared() > 1.0:
+			var v_local := global_transform.basis.orthonormalized().transposed() * air_velocity
+			aoa_deg = rad_to_deg(atan2(-v_local.y, -v_local.z))
+			sideslip_deg = rad_to_deg(atan2(v_local.x, -v_local.z))
+		else:
+			aoa_deg = 0.0
+			sideslip_deg = 0.0
+
+		# Criterio 1: angolo d'attacco (con isteresi: dentro lo stallo la soglia e' piu' bassa)
+		var crit := critical_aoa_deg
+		if stall_amount > 0.5:
+			crit -= stall_hysteresis_deg
+		var abs_aoa := absf(aoa_deg)
+		var aoa_target := smoothstep(crit, crit + stall_aoa_width_deg, abs_aoa)
+		var aoa_warning := smoothstep(crit - stall_warning_margin_deg, crit, abs_aoa)
+
+		# Criterio 2: velocita' (la velocita' di stallo sale con la radice del peso)
+		var mass_ratio := 1.0
+		if base_mass > 0.0:
+			mass_ratio = mass / base_mass
+		var vs := stall_speed * sqrt(maxf(mass_ratio, 0.1))
+		var speed_target := 1.0 - smoothstep(vs * 0.8, vs, forward_air_speed)
+		var speed_warning := 1.0 - smoothstep(vs, vs * 1.15, forward_air_speed)
+
+		target = maxf(aoa_target, speed_target)
+		pre_stall = maxf(aoa_warning, speed_warning)
+	else:
+		aoa_deg = 0.0
+		sideslip_deg = 0.0
+
+	# Prima dello stallo scegli da che parte cadra' l'ala: dipende dalla derapata
+	# (muso a sinistra -> cade la sinistra) e dal piede dato sul timone
+	if stall_amount < 0.05:
+		var bias := -sideslip_deg + current_yaw_input * 5.0
+		if absf(bias) > 0.5:
+			_wing_drop_dir = signf(bias)
+		else:
+			_wing_drop_dir = 1.0 if randf() < 0.5 else -1.0
+
+	var rate := stall_onset_rate if target > stall_amount else stall_recovery_rate
+	stall_amount = move_toward(stall_amount, target, rate * state.step)
+	buffet_level = clampf(maxf(pre_stall * 0.5, stall_amount), 0.0, 1.0)
+
+	if not is_stalled and stall_amount > 0.5:
+		is_stalled = true
+		stall_state_changed.emit(true)
+		trigger_warning("STALL")
+	elif is_stalled and stall_amount < 0.2:
+		is_stalled = false
+		stall_state_changed.emit(false)
+
+# Stallo = l'ala perde portanza e fa molta piu' resistenza.
+# La forza aerodinamica totale viene divisa in resistenza (lungo il flusso)
+# e portanza (il resto); la portanza viene ridotta.
+func _apply_stall_to_forces(aero_force: Vector3, air_velocity: Vector3) -> Vector3:
+	var air_speed := air_velocity.length()
+	if stall_amount < 0.001 or air_speed < 1.0:
+		return aero_force
+
+	var drag_dir := -air_velocity / air_speed
+	var drag_part := drag_dir * aero_force.dot(drag_dir)
+	var lift_part := aero_force - drag_part
+
+	lift_part *= 1.0 - stall_lift_loss * stall_amount
+	var extra_drag := drag_dir * (stall_drag_k * air_speed * air_speed * stall_amount)
+
+	return drag_part + lift_part + extra_drag
+
+# Coppie dello stallo: il muso cade, un'ala cade prima dell'altra, l'aereo vibra.
+func _apply_stall_torques(state: PhysicsDirectBodyState3D, forward_dir: Vector3, air_speed: float) -> void:
+	# Buffeting: vibrazioni casuali, leggere prima dello stallo e piu' forti durante
+	if buffet_level > 0.001:
+		var jitter := Vector3(randf_range(-1.0, 1.0), randf_range(-0.5, 0.5), randf_range(-1.0, 1.0))
+		state.apply_torque(global_transform.basis * jitter * buffet_torque * buffet_level)
+
+	if stall_amount < 0.001:
+		return
+
+	# Le coppie crescono con la pressione dinamica (velocita'^2), con limiti
+	var r := air_speed / reference_speed
+	var q_scale := clampf(r * r, 0.25, 1.5)
+
+	# 1) Il muso cade. Ruotare attorno a -basis.x abbassa il muso.
+	#    Solo con AoA fortemente negativa (volo rovescio) il muso sale.
+	var pitch_dir := 1.0 if aoa_deg <= -critical_aoa_deg else -1.0
+	# Se il muso punta gia' nella direzione in cui lo spingeremmo, la coppia si spegne
+	var push_dir := Vector3.UP * pitch_dir
+	var already_aligned := maxf(0.0, forward_dir.dot(push_dir))
+	var dampening := 1.0 - already_aligned
+	state.apply_torque(global_transform.basis.x * pitch_dir * stall_nose_drop_torque * stall_amount * q_scale * dampening)
+
+	# 2) Caduta d'ala: una coppia attorno all'asse longitudinale (+ = ala destra giu')
+	state.apply_torque(forward_dir * _wing_drop_dir * wing_drop_torque * stall_amount * q_scale)
 
 # Somma forza e momento (rispetto al centro di massa) di tutte le superfici,
 # per una data velocita' lineare (del COM) e angolare.
 func _calculate_aero(state: PhysicsDirectBodyState3D, lin_vel: Vector3, ang_vel: Vector3) -> Dictionary:
 	var total_force := Vector3.ZERO
 	var total_torque := Vector3.ZERO
-	var com_offset := state.center_of_mass # offset del COM dall'origine, in coordinate globali
+	var com_offset := state.center_of_mass
 
 	for surface in aero_surfaces:
 		var r := (surface.global_position - global_position) - com_offset

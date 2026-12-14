@@ -1,3 +1,4 @@
+CanvasLayer
 CharacterBody3D
 Camera3D
 MeshInstance3D
@@ -12,4 +13,3 @@ Label
 CollisionShape3D
 RigidBody3D
 CSGMesh3D
-MultiMeshInstance3D
