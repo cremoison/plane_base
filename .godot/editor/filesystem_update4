@@ -1,7 +1,6 @@
 res://scenes/player.tscn
 res://assets/sky_env.tres
 res://shaders/ocean.gdshader
+res://scripts/player_ui.gd
+res://scripts/weight_balance_panel.gd
 res://scripts/aircraft_controller.gd
-res://scripts/aircraft_physics.gd
-res://test.tscn
-res://scripts/aircraft_tuner.gd

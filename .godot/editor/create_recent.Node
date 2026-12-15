@@ -1,3 +1,4 @@
+GridContainer
 CanvasLayer
 CharacterBody3D
 Camera3D
@@ -12,4 +13,3 @@ Control
 Label
 CollisionShape3D
 RigidBody3D
-CSGMesh3D

@@ -12,11 +12,27 @@ class_name AircraftController
 
 @export var max_deflection: float = 40.0 # maximum flap rotation degrees
 
+@export_group("Roll (A/D)")
+## Frazione dell'escursione massima usata dagli alettoni (1 = tutta, 0.5 = meta').
+@export_range(0.0, 1.0) var roll_authority: float = 0.5
+## Velocita' con cui gli alettoni raggiungono il fondo corsa (1/s): 2 = mezzo secondo.
+## Piu' basso = il rollio parte piu' dolcemente.
+@export var roll_response: float = 2.0
+## Velocita' con cui gli alettoni tornano al centro quando lasci il tasto (1/s).
+@export var roll_return: float = 4.0
+
+var _roll_input: float = 0.0 # rollio "morbido" effettivamente applicato
+
 func _process(delta):
 	if not aircraft_physics : return
-	
+
 	var pitch_input = Input.get_axis("pitch_up", "pitch_down")
-	var roll_input = Input.get_axis("roll_left", "roll_right")
+
+	# Il tasto e' tutto-o-niente: gli alettoni si muovono gradualmente verso il comando
+	var roll_target := Input.get_axis("roll_left", "roll_right") * roll_authority
+	var roll_rate := roll_return if absf(roll_target) < absf(_roll_input) else roll_response
+	_roll_input = move_toward(_roll_input, roll_target, roll_rate * delta)
+	var roll_input := _roll_input
 	var yaw_input = Input.get_axis("yaw_left", "yaw_right")
 
 	aircraft_physics.current_yaw_input = yaw_input

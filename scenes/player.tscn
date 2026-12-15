@@ -12,15 +12,15 @@
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fjrip"]
 friction = 0.2
 
-[sub_resource type="LabelSettings" id="LabelSettings_hqtel"]
-line_spacing = -5.0
-font_color = Color(1, 1, 0, 1)
-outline_size = 5
-outline_color = Color(0.012617188, 0.012617188, 0.012617188, 1)
-
 [sub_resource type="LabelSettings" id="LabelSettings_qhqgy"]
 line_spacing = -5.0
 font_color = Color(1, 0, 0, 1)
+outline_size = 5
+outline_color = Color(0.012617188, 0.012617188, 0.012617188, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_hqtel"]
+line_spacing = -5.0
+font_color = Color(1, 1, 0, 1)
 outline_size = 5
 outline_color = Color(0.012617188, 0.012617188, 0.012617188, 1)
 
@@ -125,16 +125,6 @@ base_thrust = 10000.0
 max_thrust = 35000.0
 _mass = 850.0
 slip_alignment_factor = 3.0
-critical_aoa_deg = null
-stall_aoa_width_deg = null
-stall_hysteresis_deg = null
-stall_warning_margin_deg = null
-stall_lift_loss = null
-stall_drag_k = null
-stall_onset_rate = null
-stall_recovery_rate = null
-wing_drop_torque = null
-buffet_torque = null
 airbrake_strength = 1.0
 
 [node name="Controller" type="Node" parent="." unique_id=1039497028 node_paths=PackedStringArray("aircraft_physics", "pitch_surfaces", "roll_surfaces", "yaw_surfaces")]
@@ -168,28 +158,118 @@ grow_vertical = 2
 script = ExtResource("3_tuyoq")
 aircraft = NodePath("..")
 
-[node name="label_debug" type="Label" parent="HUD" unique_id=60264967]
-layout_mode = 0
-offset_left = 16.0
-offset_top = 15.0
-offset_right = 65.0
-offset_bottom = 38.0
-text = "debug"
-label_settings = SubResource("LabelSettings_hqtel")
+[node name="crosshair" type="Label" parent="HUD" unique_id=140548011]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -12.0
+offset_right = 20.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "x"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="label_stall" type="Label" parent="HUD" unique_id=1507550329]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 384.0
-offset_bottom = 448.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -80.0
+offset_right = 120.0
+offset_bottom = -40.0
 grow_horizontal = 2
+grow_vertical = 0
 text = "STALL"
 label_settings = SubResource("LabelSettings_qhqgy")
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="left" type="VBoxContainer" parent="HUD" unique_id=86141748]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -50.0
+offset_right = -40.0
+offset_bottom = 50.0
+grow_horizontal = 0
+grow_vertical = 2
+alignment = 1
+
+[node name="label_tas" type="Label" parent="HUD/left" unique_id=970623239]
+unique_name_in_owner = true
+layout_mode = 2
+text = "TAS"
+label_settings = SubResource("LabelSettings_hqtel")
+horizontal_alignment = 2
+
+[node name="label_ground_speed" type="Label" parent="HUD/left" unique_id=388287036]
+unique_name_in_owner = true
+layout_mode = 2
+text = "GS"
+label_settings = SubResource("LabelSettings_hqtel")
+horizontal_alignment = 2
+
+[node name="label_vspeed" type="Label" parent="HUD/left" unique_id=1443989122]
+unique_name_in_owner = true
+layout_mode = 2
+text = "v/speed"
+label_settings = SubResource("LabelSettings_hqtel")
+horizontal_alignment = 2
+
+[node name="right" type="VBoxContainer" parent="HUD" unique_id=1873402615]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 40.0
+offset_top = -50.0
+offset_right = 260.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="label_throttle" type="Label" parent="HUD/right" unique_id=178417523]
+unique_name_in_owner = true
+layout_mode = 2
+text = "throttle"
+label_settings = SubResource("LabelSettings_hqtel")
+
+[node name="label_alt" type="Label" parent="HUD/right" unique_id=2106042101]
+unique_name_in_owner = true
+layout_mode = 2
+text = "alt"
+label_settings = SubResource("LabelSettings_hqtel")
+
+[node name="label_debug" type="Label" parent="HUD" unique_id=60264967]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 487.0
+offset_top = 339.5
+offset_right = 536.0
+offset_bottom = 362.5
+text = "debug"
+label_settings = SubResource("LabelSettings_hqtel")
+
 [node name="label_warning" type="Label" parent="HUD" unique_id=709557842]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -200,69 +280,6 @@ text = "WARNING"
 label_settings = SubResource("LabelSettings_fjrip")
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="label_tas" type="Label" parent="HUD" unique_id=970623239]
-layout_mode = 0
-offset_left = 368.0
-offset_top = 327.0
-offset_right = 460.0
-offset_bottom = 350.0
-text = "TAS"
-label_settings = SubResource("LabelSettings_hqtel")
-horizontal_alignment = 2
-
-[node name="label_ground_speed" type="Label" parent="HUD" unique_id=388287036]
-layout_mode = 0
-offset_left = 368.0
-offset_top = 359.0
-offset_right = 460.0
-offset_bottom = 382.0
-text = "GS"
-label_settings = SubResource("LabelSettings_hqtel")
-horizontal_alignment = 2
-
-[node name="label_throttle" type="Label" parent="HUD" unique_id=178417523]
-layout_mode = 0
-offset_left = 368.0
-offset_top = 391.0
-offset_right = 428.0
-offset_bottom = 414.0
-text = "throttle"
-label_settings = SubResource("LabelSettings_hqtel")
-horizontal_alignment = 2
-
-[node name="label_alt" type="Label" parent="HUD" unique_id=2106042101]
-layout_mode = 0
-offset_left = 728.0
-offset_top = 327.0
-offset_right = 777.0
-offset_bottom = 350.0
-text = "alt"
-label_settings = SubResource("LabelSettings_hqtel")
-
-[node name="label_vspeed" type="Label" parent="HUD" unique_id=1443989122]
-layout_mode = 0
-offset_left = 728.0
-offset_top = 359.0
-offset_right = 777.0
-offset_bottom = 382.0
-text = "v/speed"
-label_settings = SubResource("LabelSettings_hqtel")
-
-[node name="crosshair" type="Label" parent="HUD" unique_id=140548011]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -4.5
-offset_top = -11.5
-offset_right = 4.5
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-text = "x"
 
 [node name="waypoint_marker" type="Label" parent="HUD" unique_id=1940086136]
 layout_mode = 0
