@@ -23,17 +23,87 @@ class_name AeroSurface
 
 
 @export var input_multiplier : float = 1.0
+
+# ---------------------------------------------------------------------------
+# RISPOSTA PROGRESSIVA (solo superfici di controllo)
+# Piu' a lungo il comando resta premuto, piu' la superficie si muove:
+#   tocco breve  -> deflessione minima (micro correzione)
+#   tasto tenuto -> la deflessione cresce lungo una curva fino al massimo
+# Lasciato il comando, la superficie torna al centro in return_time secondi.
+# Con uno stick analogico l'inclinazione fa da tetto alla deflessione.
+# ---------------------------------------------------------------------------
+@export_group("Control response")
+## Frazione dell'escursione massima che questa superficie puo' usare.
+@export_range(0.0, 1.0) var control_authority : float = 1.0
+## Secondi di pressione continua per arrivare alla deflessione massima.
+@export var ramp_time : float = 1.0
+## Secondi per tornare al centro (dal massimo) quando il comando viene lasciato.
+@export var return_time : float = 0.2
+## Deflessione data da un tocco brevissimo (frazione di control_authority).
+@export_range(0.0, 1.0) var tap_strength : float = 0.08
+## Forma della crescita: 1 = lineare, 2 = parte piano e accelera, 3 = ancora piu' dolce.
+@export_range(1.0, 4.0) var curve_exponent : float = 2.0
+## Facoltativa: sostituisce tap_strength/curve_exponent.
+## X = tempo di pressione (0..1 di ramp_time), Y = deflessione (0..1).
+@export var response_curve : Curve
+@export_group("")
+
 var _gizmo_mesh_instance : MeshInstance3D
 
 var flap_angle : float = 0.0
+
+## Comando effettivo dopo la risposta progressiva (-1..1, prima di input_multiplier).
+var command : float = 0.0
+var _input : float = 0.0 # input grezzo del giocatore (-1..1)
+var _hold : float = 0.0 # "da quanto" e' premuto, con segno (-1..1, 1 = ramp_time raggiunto)
+var _max_angle_deg : float = 0.0
 
 func _ready():
     if Engine.is_editor_hint():
         _setup_gizmo()
         _update_gizmo()
-    else: 
+    else:
         if _gizmo_mesh_instance:
             _gizmo_mesh_instance.queue_free()
+
+func _physics_process(delta: float) -> void:
+    if Engine.is_editor_hint() or not is_control_surface:
+        return
+    _hold = _update_hold(_hold, _input, delta)
+    command = _shape(_hold) * control_authority
+    flap_angle = deg_to_rad(command * _max_angle_deg * input_multiplier)
+
+## Comando del giocatore (-1..1) e escursione massima attuale in gradi.
+## La superficie si muove da sola verso il comando, con la risposta progressiva.
+func set_control_input(input: float, max_angle_deg: float) -> void:
+    _input = clampf(input, -1.0, 1.0)
+    _max_angle_deg = max_angle_deg
+
+# Fa avanzare il tempo di pressione verso l'input:
+# - stesso verso e input piu' forte: cresce, da 0 a 1 in ramp_time
+# - comando lasciato o piu' debole: torna indietro, da 1 a 0 in return_time
+# - verso opposto: prima torna a zero, poi riparte dal tocco minimo
+func _update_hold(hold: float, input: float, delta: float) -> float:
+    var ramp_rate := delta / maxf(ramp_time, 0.01)
+    var return_rate := delta / maxf(return_time, 0.01)
+
+    if hold != 0.0 and input != 0.0 and signf(input) != signf(hold):
+        return move_toward(hold, 0.0, return_rate)
+    if absf(input) > absf(hold):
+        return move_toward(hold, input, ramp_rate)
+    return move_toward(hold, input, return_rate)
+
+# Tempo di pressione -> deflessione (stesso segno)
+func _shape(hold: float) -> float:
+    var t := absf(hold)
+    if t <= 0.0:
+        return 0.0
+    var amount: float
+    if response_curve:
+        amount = response_curve.sample_baked(t)
+    else:
+        amount = lerpf(tap_strength, 1.0, pow(t, curve_exponent))
+    return signf(hold) * clampf(amount, 0.0, 1.0)
 
 # calculate aerodynamic forces (lift, drag ...)
 func calculate_forces(world_velocity: Vector3, air_density : float) -> Dictionary:

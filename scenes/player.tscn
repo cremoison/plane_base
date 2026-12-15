@@ -337,6 +337,7 @@ script = ExtResource("3_qhqgy")
 config = SubResource("Resource_ouh8m")
 is_control_surface = true
 input_multiplier = -0.5
+control_authority = 0.5
 metadata/_custom_type_script = "uid://d2xlkwvcfa1mq"
 
 [node name="LeftAileron" type="Node3D" parent="AeroSurfaces/Wing" unique_id=2059204443]
@@ -345,6 +346,7 @@ script = ExtResource("3_qhqgy")
 config = SubResource("Resource_ouh8m")
 is_control_surface = true
 input_multiplier = 0.5
+control_authority = 0.5
 metadata/_custom_type_script = "uid://d2xlkwvcfa1mq"
 
 [node name="Fuselage" type="Node3D" parent="AeroSurfaces" unique_id=1007025082]
@@ -358,6 +360,8 @@ transform = Transform3D(-4.371139e-08, -0.99999994, 0, 1, -4.3711385e-08, 0, 0, 
 script = ExtResource("3_qhqgy")
 config = SubResource("Resource_nid35")
 is_control_surface = true
+ramp_time = 0.8
+return_time = 0.25
 metadata/_custom_type_script = "uid://d2xlkwvcfa1mq"
 
 [node name="HTail" type="Node3D" parent="AeroSurfaces" unique_id=1872410881]
@@ -365,4 +369,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15455884, 2.89478)
 script = ExtResource("3_qhqgy")
 config = SubResource("Resource_4w144")
 is_control_surface = true
+ramp_time = 1.2
+return_time = 0.25
 metadata/_custom_type_script = "uid://d2xlkwvcfa1mq"

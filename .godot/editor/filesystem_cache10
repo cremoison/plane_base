@@ -1,16 +1,16 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1797295708
+::res://::1797336928
 export_presets.cfg::TextFile::-1::1778451761::0::1::::<><><>0<>0<><>::
 icon.svg::CompressedTexture2D::6800834603436137458::1777892378::1797295760::1::::<><><>0<>0<>b2da357ba7c571ff0526b337e0d5798a<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
 player.gd::GDScript::8427613747290204752::1797243303::0::1::::<>CharacterBody3D<><>0<>0<><>::
 starter_island.gltf::PackedScene::8743106781455314291::1792717587::1792717588::1::::<><><>0<>0<>5dff04c56c2c5d02d4bcd529225f3d8f<>res://.godot/imported/starter_island.gltf-1d0711f821eafe652625ae598c4cd070.scn::
-test.tscn::PackedScene::3543412027306695360::1797278216::0::1::::<><><>0<>0<><>::uid://cjobk7w7dglh0::::res://scenes/player.tscn<>uid://bgj81dw0qoghi::::res://assets/sky_env.tres<>uid://dilm3b8slxvnx::::res://scripts/aircraft_tuner.gd
-::res://assets/::1797243302
+test.tscn::PackedScene::3543412027306695360::1797336895::0::1::::<><><>0<>0<><>::uid://cjobk7w7dglh0::::res://scenes/player.tscn<>uid://bgj81dw0qoghi::::res://assets/sky_env.tres<>uid://dilm3b8slxvnx::::res://scripts/aircraft_tuner.gd
+::res://assets/::1797336895
 Cessna172.fbx::PackedScene::4100119988202716968::1777986485::1792536767::1::::<><><>0<>0<>62d95d6efb94ffb31b45de00f150e900<>res://.godot/imported/Cessna172.fbx-559529e2a46373fa353fbef1d3bd7be5.scn::
 main_wing.tres::Resource/AeroSurfaceConfig::8526719079461013477::1791237267::0::1::::<><><>0<>0<><>::uid://dmg88x62eyymd::::res://scripts/aerosurface_config.gd
 prompt_ring.svg::CompressedTexture2D::3244425117123197715::1792686947::1792687053::1::::<><><>0<>0<>6985c1f145401145cc15bb7f210f3451<>res://.godot/imported/prompt_ring.svg-0d71b6dbe063930d679339463ee52218.ctex::
 sky_34_2k.png::CompressedTexture2D::74513729441032326::1777902319::1792536766::1::::<><><>0<>0<>f7c4d2374ebb27ba12d825af66835bd9<>res://.godot/imported/sky_34_2k.png-d60373b65216886c67ca0f1f34e9b8fd.s3tc.ctex::
-sky_env.tres::Environment::2828183429424225950::1792804203::0::1::::<><><>0<>0<><>::uid://bcdh3finomvm::::res://assets/sky_34_2k.png
+sky_env.tres::Environment::2828183429424225950::1797336895::0::1::::<><><>0<>0<><>::uid://bcdh3finomvm::::res://assets/sky_34_2k.png
 ::res://assets/city-kit/::1792619434
 ::res://assets/city-kit/FBX format/::1792619445
 building-a.fbx::PackedScene::7119478351139253835::1792619433::1792619440::1::::<><><>0<>0<>95bedbe8b5394c2fa64a2736f31b945e<>res://.godot/imported/building-a.fbx-ffb368ea0f07a2e5f465a6ff8a7e546a.scn::uid://dt16pal32oiab::::res://assets/city-kit/FBX format/Textures/colormap.png
@@ -100,7 +100,7 @@ low-detail-building-wide-a.glb::PackedScene::8274418690353069627::1792619434::17
 low-detail-building-wide-b.glb::PackedScene::4722489901866834602::1792619434::1792619440::1::::<><><>0<>0<>3cb6a660d60e04125d58f3acc3136b1b<>res://.godot/imported/low-detail-building-wide-b.glb-c34b8bb9b813629bc3b2e58fcf0ae3af.scn::uid://d14m54yepr6jw::::res://assets/city-kit/GLB format/Textures/colormap.png
 ::res://assets/city-kit/GLB format/Textures/::1792619445
 colormap.png::CompressedTexture2D::9044822678721174332::1792619434::1792619445::1::::<><><>0<>0<>71cec4a3f3d22f8e62563cc5bf5690a1<>res://.godot/imported/colormap.png-0203cfb5eb96ebe404d6e1ff94dbb127.s3tc.ctex::
-::res://assets/city-kit/OBJ format/::1792619437
+::res://assets/city-kit/OBJ format/::1797295766
 building-a.obj::Mesh::943420200859273255::1792619434::1797295764::1::::<><><>0<>0<>1bf0a55761a838201f9c7c4993909495<>res://.godot/imported/building-a.obj-d731f56af3b517b136990ce9965fddfd.mesh<*>res://.godot/imported/building-a.obj-d731f56af3b517b136990ce9965fddfd.mesh::uid://biuxnsmr55sps::::res://assets/city-kit/OBJ format/Textures/colormap.png
 building-b.obj::Mesh::4604995780254455797::1792619434::1797295764::1::::<><><>0<>0<>8c8416d8cc4179de76b0471694c30964<>res://.godot/imported/building-b.obj-7e4a96ec6363e40d20879e0df022428f.mesh<*>res://.godot/imported/building-b.obj-7e4a96ec6363e40d20879e0df022428f.mesh::uid://biuxnsmr55sps::::res://assets/city-kit/OBJ format/Textures/colormap.png
 building-c.obj::Mesh::4593578815108608925::1792619434::1797295764::1::::<><><>0<>0<>726d65e034a8b0850c6d52ed9f0a427f<>res://.godot/imported/building-c.obj-d58e589d4d687ad07cd8cac16d5b62cc.mesh<*>res://.godot/imported/building-c.obj-d58e589d4d687ad07cd8cac16d5b62cc.mesh::uid://biuxnsmr55sps::::res://assets/city-kit/OBJ format/Textures/colormap.png
@@ -142,7 +142,7 @@ low-detail-building-m.obj::Mesh::465788154779695456::1792619434::1797295765::1::
 low-detail-building-n.obj::Mesh::133200100496965048::1792619434::1797295765::1::::<><><>0<>0<>cc8818f58026c42af50976b1d264017f<>res://.godot/imported/low-detail-building-n.obj-c1d80c89da4777b73213829ed5dc9b1b.mesh<*>res://.godot/imported/low-detail-building-n.obj-c1d80c89da4777b73213829ed5dc9b1b.mesh::uid://biuxnsmr55sps::::res://assets/city-kit/OBJ format/Textures/colormap.png
 low-detail-building-wide-a.obj::Mesh::246416233215478130::1792619434::1797295765::1::::<><><>0<>0<>edb0cbf2bcc15b5cd347da5b0e90f46c<>res://.godot/imported/low-detail-building-wide-a.obj-eb562ff7819d6be05edc8f2dedb00f62.mesh<*>res://.godot/imported/low-detail-building-wide-a.obj-eb562ff7819d6be05edc8f2dedb00f62.mesh::uid://biuxnsmr55sps::::res://assets/city-kit/OBJ format/Textures/colormap.png
 low-detail-building-wide-b.obj::Mesh::1548592113776302349::1792619434::1797295765::1::::<><><>0<>0<>2d2715f0a1dac0532fcf68ae7d92cfcc<>res://.godot/imported/low-detail-building-wide-b.obj-ce258792b33b0a44f343832884fc5807.mesh<*>res://.godot/imported/low-detail-building-wide-b.obj-ce258792b33b0a44f343832884fc5807.mesh::uid://biuxnsmr55sps::::res://assets/city-kit/OBJ format/Textures/colormap.png
-::res://assets/city-kit/OBJ format/Textures/::1792680413
+::res://assets/city-kit/OBJ format/Textures/::1797295762
 colormap.png::CompressedTexture2D::2990639658804596296::1792619434::1797295762::1::::<><><>0<>0<>fd1f7eefbeae6a1d54767bc6a01450b6<>res://.godot/imported/colormap.png-7ceea75bcb6b96b65804f50ee50fd409.s3tc.ctex::
 ::res://assets/city-kit/Textures/::1792619435
 variation-a.png::CompressedTexture2D::5974102943414527467::1792619434::1792619435::1::::<><><>0<>0<>01cf5893c574329df9617b4794e3d67e<>res://.godot/imported/variation-a.png-33753afde65464ccc2517f455125cdf2.ctex::
@@ -346,7 +346,7 @@ kenney_input_flairs.otf::FontFile::5199143921555182835::1792537763::1792537783::
 kenney_input_flairs.ttf::FontFile::3578111662771075618::1792537763::1792537783::1::::<><><>0<>0<>16bf79f2a81a6b21dbcd638d6e77dc93<>res://.godot/imported/kenney_input_flairs.ttf-19c4d32a0ccd6a1c95d37309c6f4d89d.fontdata::
 kenney_input_flairs_characters.txt::TextFile::-1::1792537763::0::1::::<><><>0<>0<><>::
 kenney_input_flairs_map.txt::TextFile::-1::1792537763::0::1::::<><><>0<>0<><>::
-::res://assets/kenney_input-prompts_1.5/Flairs/Vector/::1792537790
+::res://assets/kenney_input-prompts_1.5/Flairs/Vector/::1797295762
 controller_battery_empty.svg::CompressedTexture2D::3282347248953458254::1792537763::1797295762::1::::<><><>0<>0<>675cd3e5cea0943ce1de7a923b3cf8e5<>res://.godot/imported/controller_battery_empty.svg-98139d9a2965c9bf6a43fbee282f2a29.ctex::
 controller_battery_full.svg::CompressedTexture2D::2059223220489279284::1792537763::1797295762::1::::<><><>0<>0<>883a5338987bf335d2be767ccd879765<>res://.godot/imported/controller_battery_full.svg-8e1b9ed7854b83de38a8f8471306501b.ctex::
 controller_battery_half.svg::CompressedTexture2D::5841196732964224851::1792537763::1797295762::1::::<><><>0<>0<>bf7b336be5b402e0194d6c8afd870627<>res://.godot/imported/controller_battery_half.svg-58c69df4770a6ed1247e745f429dad98.ctex::
@@ -524,7 +524,7 @@ kenney_input_generic.otf::FontFile::8896247252294600522::1792537765::1792537783:
 kenney_input_generic.ttf::FontFile::2526945982461305907::1792537765::1792537783::1::::<><><>0<>0<>80bd77e907beef5c472de65d35bab510<>res://.godot/imported/kenney_input_generic.ttf-092a5c8e6dd04c0b1012e388c8052ac1.fontdata::
 kenney_input_generic_characters.txt::TextFile::-1::1792537765::0::1::::<><><>0<>0<><>::
 kenney_input_generic_map.txt::TextFile::-1::1792537765::0::1::::<><><>0<>0<><>::
-::res://assets/kenney_input-prompts_1.5/Generic/Vector/::1792537788
+::res://assets/kenney_input-prompts_1.5/Generic/Vector/::1797295761
 generic_button.svg::CompressedTexture2D::7722095611492383283::1792537765::1797295761::1::::<><><>0<>0<>22c422c5d1863173b6f00283b60d1bc6<>res://.godot/imported/generic_button.svg-0b87d1ddc7ae0411d08c36af82a81a01.ctex::
 generic_button_circle.svg::CompressedTexture2D::1656862462936140027::1792537765::1797295761::1::::<><><>0<>0<>fe03dacf868685b4af00f20b4c505530<>res://.godot/imported/generic_button_circle.svg-47a141a9534828a3775e53859d29d100.ctex::
 generic_button_circle_fill.svg::CompressedTexture2D::3309937663863327339::1792537765::1797295761::1::::<><><>0<>0<>9a963405c389dbb98289f4def7355ecb<>res://.godot/imported/generic_button_circle_fill.svg-45463b5f9d4e23d9f92b58f71988de8d.ctex::
@@ -1087,7 +1087,7 @@ kenney_input_keyboard_&_mouse.otf::FontFile::3114910932882029210::1792537768::17
 kenney_input_keyboard_&_mouse.ttf::FontFile::7691052397829397062::1792537768::1792537783::1::::<><><>0<>0<>974ca3f8fc868373be395f0bdb0f1c7e<>res://.godot/imported/kenney_input_keyboard_&_mouse.ttf-848c03f77a9f29cc413787eb9a15bd72.fontdata::
 kenney_input_keyboard_&_mouse_characters.txt::TextFile::-1::1792537768::0::1::::<><><>0<>0<><>::
 kenney_input_keyboard_&_mouse_map.txt::TextFile::-1::1792537768::0::1::::<><><>0<>0<><>::
-::res://assets/kenney_input-prompts_1.5/Keyboard & Mouse/Vector/::1792537791
+::res://assets/kenney_input-prompts_1.5/Keyboard & Mouse/Vector/::1797295763
 keyboard.svg::CompressedTexture2D::1336773852217836098::1792537768::1797295761::1::::<><><>0<>0<>68e754b6537a04553b6b818cebf3e5c7<>res://.godot/imported/keyboard.svg-2690779e7461137402be7441f3dfa099.ctex::
 keyboard_0.svg::CompressedTexture2D::6240948742304160115::1792537768::1797295761::1::::<><><>0<>0<>b39710eb2d6bf27dbfa6722164c41183<>res://.godot/imported/keyboard_0.svg-120ab54c9fb9a35cd13fb12d3b6671f7.ctex::
 keyboard_0_outline.svg::CompressedTexture2D::7887448590823252721::1792537768::1797295761::1::::<><><>0<>0<>2d36a26756d85931bcc57387728773d4<>res://.godot/imported/keyboard_0_outline.svg-35e540e5a8b0144bb8ff7401840334d8.ctex::
@@ -1581,7 +1581,7 @@ kenney_input_nintendo_switch.otf::FontFile::6270481668849825332::1792537771::179
 kenney_input_nintendo_switch.ttf::FontFile::5655167321325738407::1792537771::1792537783::1::::<><><>0<>0<>69bb95da06e0f5b6694da3ed51e24c64<>res://.godot/imported/kenney_input_nintendo_switch.ttf-328ae708e495caf944e4732e96cf746c.fontdata::
 kenney_input_nintendo_switch_characters.txt::TextFile::-1::1792537771::0::1::::<><><>0<>0<><>::
 kenney_input_nintendo_switch_map.txt::TextFile::-1::1792537771::0::1::::<><><>0<>0<><>::
-::res://assets/kenney_input-prompts_1.5/Nintendo Switch/Vector/::1792537783
+::res://assets/kenney_input-prompts_1.5/Nintendo Switch/Vector/::1797295760
 controller_switch.svg::CompressedTexture2D::6551998359118308923::1792537771::1797295760::1::::<><><>0<>0<>61c4c0b321ad559ea68becc6dcd28fe8<>res://.godot/imported/controller_switch.svg-6166fc522361b4d0aafd7ac88a3cad65.ctex::
 controller_switch_joycon_down.svg::CompressedTexture2D::5408798795192188154::1792537771::1797295760::1::::<><><>0<>0<>d6686fa08ccdc2005561787d212fabd5<>res://.godot/imported/controller_switch_joycon_down.svg-55a1a8f9a424efa2881776f512b76d32.ctex::
 controller_switch_joycon_up.svg::CompressedTexture2D::9161595392030756094::1792537771::1797295760::1::::<><><>0<>0<>dd150a3fe00d21d2ef882e80767817a3<>res://.godot/imported/controller_switch_joycon_up.svg-b3d81aa15d54e31aacfce74678deb338.ctex::
@@ -1978,7 +1978,7 @@ kenney_input_playstation_series.otf::FontFile::6251125490366899890::1792537774::
 kenney_input_playstation_series.ttf::FontFile::1714922233886422271::1792537774::1792537783::1::::<><><>0<>0<>4393278d47a1403d5cd2186b6737bd9a<>res://.godot/imported/kenney_input_playstation_series.ttf-10365f6f9f041b13a178dc538eaf076e.fontdata::
 kenney_input_playstation_series_characters.txt::TextFile::-1::1792537774::0::1::::<><><>0<>0<><>::
 kenney_input_playstation_series_map.txt::TextFile::-1::1792537774::0::1::::<><><>0<>0<><>::
-::res://assets/kenney_input-prompts_1.5/PlayStation Series/Vector/::1792537788
+::res://assets/kenney_input-prompts_1.5/PlayStation Series/Vector/::1797295761
 controller_playstation1.svg::CompressedTexture2D::295008703506099490::1792537774::1797295759::1::::<><><>0<>0<>8bb0bde9928dfa471df741ccab609e98<>res://.godot/imported/controller_playstation1.svg-59fb4b0c32b13e06f1edeb2bada51ef2.ctex::
 controller_playstation2.svg::CompressedTexture2D::6292844868696098095::1792537774::1797295759::1::::<><><>0<>0<>ce5a460f7bcab6c4340d8e0a8a3af7b8<>res://.godot/imported/controller_playstation2.svg-658a554a38c26fbab107fa8569ac9f03.ctex::
 controller_playstation3.svg::CompressedTexture2D::6698369692851168910::1792537774::1797295759::1::::<><><>0<>0<>590eac32a53500a74121a0af4178a4c4<>res://.godot/imported/controller_playstation3.svg-e796811afde571368ea73c97d4056eea.ctex::
@@ -2325,7 +2325,7 @@ kenney_input_xbox_series.otf::FontFile::5996039475265320294::1792537776::1792537
 kenney_input_xbox_series.ttf::FontFile::4144689308292538133::1792537776::1792537783::1::::<><><>0<>0<>0359acf4d6f143e104f86fedb89b7a6c<>res://.godot/imported/kenney_input_xbox_series.ttf-da7640c8959180e0ec25f9d1ed3bda57.fontdata::
 kenney_input_xbox_series_characters.txt::TextFile::-1::1792537776::0::1::::<><><>0<>0<><>::
 kenney_input_xbox_series_map.txt::TextFile::-1::1792537776::0::1::::<><><>0<>0<><>::
-::res://assets/kenney_input-prompts_1.5/Xbox Series/Vector/::1792537786
+::res://assets/kenney_input-prompts_1.5/Xbox Series/Vector/::1797295760
 controller_xbox360.svg::CompressedTexture2D::6542287993063882798::1792537776::1797295760::1::::<><><>0<>0<>385c2a826af40fec027bcea287bc2389<>res://.godot/imported/controller_xbox360.svg-bf3780064732822b980080bc4939118e.ctex::
 controller_xboxone.svg::CompressedTexture2D::4305832758247459400::1792537776::1797295760::1::::<><><>0<>0<>ee23abf205335cc98a86a6108ce4141c<>res://.godot/imported/controller_xboxone.svg-6da1fa100d4e4ed0bfaaf1068f5674a2.ctex::
 controller_xboxseries.svg::CompressedTexture2D::6210012414228258461::1792537776::1797295760::1::::<><><>0<>0<>409fae59c8f581089d57e253e8c6f130<>res://.godot/imported/controller_xboxseries.svg-d872806a56f9891a2ee07cb0d72acac2.ctex::
@@ -2463,9 +2463,9 @@ texture_04.png::CompressedTexture2D::957197986654286636::1792487371::1792536778:
 texture_05.png::CompressedTexture2D::3133679221104508473::1792487371::1792536778::1::::<><><>0<>0<>a80e1749a3ebe210f90512a4a1c06913<>res://.godot/imported/texture_05.png-9b5ee5bda12d682b1df69b4dcaba189b.ctex::
 texture_06.png::CompressedTexture2D::1939068456652403419::1792487371::1792536778::1::::<><><>0<>0<>cefd3f8bf5a1293d8f64f61f2691be0a<>res://.godot/imported/texture_06.png-e16ac8d1b904bd06f5863ee157651dbe.ctex::
 texture_07.png::CompressedTexture2D::1365014269635893142::1792487371::1792536778::1::::<><><>0<>0<>97f169272d63789efc64f4a9e092d399<>res://.godot/imported/texture_07.png-152e02195b3c1280b8064d936407fb6f.ctex::
-texture_08.png::CompressedTexture2D::3904351926476605969::1792487371::1792536778::1::::<><><>0<>0<>47a70dc8ea88ba449641327cc99e3262<>res://.godot/imported/texture_08.png-c4b4a549cee85fa80fd01305d4cc7f47.ctex::
-texture_09.png::CompressedTexture2D::2613006964037226686::1792487371::1792536778::1::::<><><>0<>0<>7183b9b9b4db264a2e460343e3a17f63<>res://.godot/imported/texture_09.png-7ec2a81534e5026d01e3de9cf8e20f81.ctex::
-texture_10.png::CompressedTexture2D::9154192554681477850::1792487371::1792536778::1::::<><><>0<>0<>15e30ce4f92f7a369e7f1bd8b0ae23e8<>res://.godot/imported/texture_10.png-6d5128285704ddcce117f7997573bb82.ctex::
+texture_08.png::CompressedTexture2D::3904351926476605969::1792487371::1797337071::1::::<><><>0<>0<>deadf299928b934c474ee8738d666045<>res://.godot/imported/texture_08.png-c4b4a549cee85fa80fd01305d4cc7f47.s3tc.ctex::
+texture_09.png::CompressedTexture2D::2613006964037226686::1792487371::1797337077::1::::<><><>0<>0<>5c31b087f083d701a9535913f73ff2ce<>res://.godot/imported/texture_09.png-7ec2a81534e5026d01e3de9cf8e20f81.s3tc.ctex::
+texture_10.png::CompressedTexture2D::9154192554681477850::1792487371::1797337083::1::::<><><>0<>0<>91088353b63b337e8793a2509abfccbf<>res://.godot/imported/texture_10.png-6d5128285704ddcce117f7997573bb82.s3tc.ctex::
 texture_11.png::CompressedTexture2D::19686083028739758::1792487371::1792536778::1::::<><><>0<>0<>9bd5b36e0b92e7ada75f9ff401610ed7<>res://.godot/imported/texture_11.png-4252b3db11fdb94cbf1a2f4682c71616.ctex::
 texture_12.png::CompressedTexture2D::3770396867352391158::1792487371::1792536778::1::::<><><>0<>0<>bc8719a17d7ef934db3e3a6a1f88fde8<>res://.godot/imported/texture_12.png-ca6917a2a75e97513c8eb807d08ea64f.ctex::
 texture_13.png::CompressedTexture2D::3050382928059622793::1792487371::1792536778::1::::<><><>0<>0<>0e7e11b3fc78bc75c5cab1e3cc19783b<>res://.godot/imported/texture_13.png-0805ab19950749b7b21d662c83c2aebf.ctex::
@@ -2527,32 +2527,34 @@ texture_12.png::CompressedTexture2D::319787274816363124::1792487371::1792536778:
 texture_13.png::CompressedTexture2D::7154747574889813791::1792487371::1792536778::1::::<><><>0<>0<>ac5fd3cc944929f251c9e2e284012def<>res://.godot/imported/texture_13.png-7d2a48096383e200ec00a061a519d4c1.ctex::
 ::res://assets/transitions_shaders/::1792620541
 transition.gdshader::Shader::1027034902959930102::1792620541::0::1::::<><><>0<>0<><>::
-::res://scenes/::1797278216
+::res://scenes/::1797298390
 node_3d.tscn::PackedScene::2467716834810516281::1797243303::0::1::::<><><>0<>0<><>::uid://bcdh3finomvm::::res://assets/sky_34_2k.png<>uid://cjobk7w7dglh0::::res://scenes/player.tscn<>uid://c8ir54pc4mlws::::res://assets/texture_10.png<>uid://bnb3pyn5767bh::::res://scripts/player_ui.gd
-player.tscn::PackedScene::5433522539808238995::1797278216::0::1::::<><><>0<>0<><>::uid://dkebb0xjxb8ml::::res://scripts/aircraft_physics.gd<>uid://byoem3ak0m8wi::::res://assets/Cessna172.fbx<>uid://pbs8h56efvxk::::res://scripts/aircraft_camera.gd<>uid://d2xlkwvcfa1mq::::res://scripts/aerosurface.gd<>uid://bnb3pyn5767bh::::res://scripts/player_ui.gd<>uid://dmg88x62eyymd::::res://scripts/aerosurface_config.gd<>uid://c2820qp15mhfs::::res://scripts/aircraft_controller.gd<>uid://b3hwqxljt7gtw::::res://scripts/waypoint_marker.gd
+player.tscn::PackedScene::5433522539808238995::1797335670::0::1::::<><><>0<>0<><>::uid://dkebb0xjxb8ml::::res://scripts/aircraft_physics.gd<>uid://byoem3ak0m8wi::::res://assets/Cessna172.fbx<>uid://pbs8h56efvxk::::res://scripts/aircraft_camera.gd<>uid://d2xlkwvcfa1mq::::res://scripts/aerosurface.gd<>uid://bnb3pyn5767bh::::res://scripts/player_ui.gd<>uid://dmg88x62eyymd::::res://scripts/aerosurface_config.gd<>uid://c2820qp15mhfs::::res://scripts/aircraft_controller.gd<>uid://b3hwqxljt7gtw::::res://scripts/waypoint_marker.gd
 terminal_ui.tscn::PackedScene::2429568421437841066::1792607643::0::1::::<><><>0<>0<><>::uid://bulxuhudfl0pc::::res://scripts/terminal_ui.gd
-::res://scenes/levels/::1792598088
+::res://scenes/levels/::1797336928
+cargo_test.tscn::PackedScene::7418117419693347080::1797337034::0::1::::<><><>0<>0<><>::uid://bgj81dw0qoghi::::res://assets/sky_env.tres<>uid://cjobk7w7dglh0::::res://scenes/player.tscn<>uid://dilm3b8slxvnx::::res://scripts/aircraft_tuner.gd
 ::res://scenes/level_elements/::1792486558
 crosswind.tscn::PackedScene::7096404154990796734::1792486558::0::1::::<><><>0<>0<><>::uid://d4gb1hsuakd8e::::res://scripts/updraft_area.gd
 updraft.tscn::PackedScene::1101369231654375254::1792486553::0::1::::<><><>0<>0<><>::uid://d4gb1hsuakd8e::::res://scripts/updraft_area.gd
-::res://scripts/::1797278216
-aerosurface.gd::GDScript::9102528450561211360::1792603344::0::1::::AeroSurface<>Node3D<><>0<>1<><>::
+::res://scripts/::1797335653
+aerosurface.gd::GDScript::9102528450561211360::1797335653::0::1::::AeroSurface<>Node3D<><>0<>1<><>::
 aerosurface_config.gd::GDScript::8015978290379268763::1791237565::0::1::::AeroSurfaceConfig<>Resource<><>0<>1<><>::
 aircraft_camera.gd::GDScript::1056049284814852020::1792537316::0::1::::CameraController<>Node3D<><>0<>0<><>::
-aircraft_controller.gd::GDScript::6737749479916925592::1797278216::0::1::::AircraftController<>Node<><>0<>0<><>::
+aircraft_controller.gd::GDScript::6737749479916925592::1797335663::0::1::::AircraftController<>Node<><>0<>0<><>::
 aircraft_physics.gd::GDScript::7869471850316525055::1797278216::0::1::::AircraftPhysics<>RigidBody3D<><>0<>1<><>::
 aircraft_tuner.gd::GDScript::7744259665956116365::1797278216::0::1::::AircraftTuner<>CanvasLayer<><>0<>0<><>::
 airport.gd::GDScript::5275410681549915119::1792694253::0::1::::Airport<>Area3D<><>0<>0<><>::
 airport_prompt.gd::GDScript::3961031003520874147::1792695716::0::1::::AirportPrompt<>Control<><>0<>0<><>::
-player_ui.gd::GDScript::3302668173497558049::1797243303::0::1::::<>Control<><>0<>0<><>::
+player_ui.gd::GDScript::3302668173497558049::1797298240::0::1::::<>Control<><>0<>0<><>::
 terminal_ui.gd::GDScript::3814338317163121900::1792700972::0::1::::TerminalUI<>Control<><>0<>0<><>::
 updraft_area.gd::GDScript::9207232327119931330::1792486523::0::1::::UpdraftArea<>Area3D<><>0<>1<><>::
 waypoint_marker.gd::GDScript::4367524521845243204::1792603290::0::1::::WaypointMarker<>Control<><>0<>0<><>::
+weight_balance_panel.gd::GDScript::7167608803090390123::1797297842::0::1::::WeightBalancePanel<>Control<><>0<>0<><>::
 ::res://scripts/autoloads/::1792537040
 mission_manager.gd::GDScript::33370778178325494::1792607643::0::1::::<>Node<><>0<>0<><>::
 ::res://scripts/resources/::1792598280
 airport_config.gd::GDScript::5202157302485254545::1792599527::0::1::::AirportConfig<>Resource<><>0<>0<><>::
 cargo_config.gd::GDScript::6432214961634779010::1792479251::0::1::::CargoConfig<>Resource<><>0<>0<><>::
 order_config.gd::GDScript::1147604518361767241::1792601206::0::1::::OrderConfig<>Resource<><>0<>0<><>::
-::res://shaders/::1792804203
-ocean.gdshader::Shader::581733893006364516::1792804203::0::1::::<><><>0<>0<><>::
+::res://shaders/::1797336895
+ocean.gdshader::Shader::581733893006364516::1797336895::0::1::::<><><>0<>0<><>::

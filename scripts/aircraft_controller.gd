@@ -12,42 +12,34 @@ class_name AircraftController
 
 @export var max_deflection: float = 40.0 # maximum flap rotation degrees
 
-@export_group("Roll (A/D)")
-## Frazione dell'escursione massima usata dagli alettoni (1 = tutta, 0.5 = meta').
-@export_range(0.0, 1.0) var roll_authority: float = 0.5
-## Velocita' con cui gli alettoni raggiungono il fondo corsa (1/s): 2 = mezzo secondo.
-## Piu' basso = il rollio parte piu' dolcemente.
-@export var roll_response: float = 2.0
-## Velocita' con cui gli alettoni tornano al centro quando lasci il tasto (1/s).
-@export var roll_return: float = 4.0
+# La risposta progressiva (tocco breve = correzione minima, tasto tenuto = deflessione
+# crescente) e' gestita da ogni AeroSurface: si regola nel gruppo "Control response"
+# di ciascuna superficie. Qui si legge solo l'input grezzo del giocatore.
 
-var _roll_input: float = 0.0 # rollio "morbido" effettivamente applicato
+# Comandi effettivi (-1..1), letti dalle superfici: utili per HUD o altri script
+var pitch_command := 0.0
+var roll_command := 0.0
+var yaw_command := 0.0
 
-func _process(delta):
+
+func _physics_process(delta: float) -> void:
 	if not aircraft_physics : return
-
-	var pitch_input = Input.get_axis("pitch_up", "pitch_down")
-
-	# Il tasto e' tutto-o-niente: gli alettoni si muovono gradualmente verso il comando
-	var roll_target := Input.get_axis("roll_left", "roll_right") * roll_authority
-	var roll_rate := roll_return if absf(roll_target) < absf(_roll_input) else roll_response
-	_roll_input = move_toward(_roll_input, roll_target, roll_rate * delta)
-	var roll_input := _roll_input
-	var yaw_input = Input.get_axis("yaw_left", "yaw_right")
-
-	aircraft_physics.current_yaw_input = yaw_input
-	aircraft_physics.current_pitch_input = pitch_input
 
 	var speed = aircraft_physics.linear_velocity.length()
 	var speed_damping = clamp(60.0 / speed, 0.1, 1.0) if speed > 60.0 else 1.0
 	var current_deflection = max_deflection * speed_damping
 
-	for surface in pitch_surfaces:
-		surface.set_flap_angle(pitch_input * current_deflection)
-	for surface in roll_surfaces:
-		surface.set_flap_angle(roll_input * current_deflection)
-	for surface in yaw_surfaces:
-		surface.set_flap_angle(yaw_input * current_deflection)
+	_send_input(pitch_surfaces, Input.get_axis("pitch_up", "pitch_down"), current_deflection)
+	_send_input(roll_surfaces, Input.get_axis("roll_left", "roll_right"), current_deflection)
+	_send_input(yaw_surfaces, Input.get_axis("yaw_left", "yaw_right"), current_deflection)
+
+	pitch_command = _average_command(pitch_surfaces)
+	roll_command = _average_command(roll_surfaces)
+	yaw_command = _average_command(yaw_surfaces)
+
+	# Anche la coppia di beccheggio e lo sterzo a terra seguono il comando progressivo
+	aircraft_physics.current_pitch_input = pitch_command
+	aircraft_physics.current_yaw_input = yaw_command
 
 	var phys := aircraft_physics
 
@@ -67,8 +59,22 @@ func _process(delta):
 			is_engine_on = false
 	else:
 		phys.thrust = move_toward(phys.thrust, 0.0, throttle_step * delta)
-	
+
 	if Input.is_action_pressed("airbrake"):
 		aircraft_physics.is_airbrake_deployed = true
-	else: 
+	else:
 		aircraft_physics.is_airbrake_deployed = false
+
+
+func _send_input(surfaces: Array[AeroSurface], input: float, max_angle_deg: float) -> void:
+	for surface in surfaces:
+		surface.set_control_input(input, max_angle_deg)
+
+
+func _average_command(surfaces: Array[AeroSurface]) -> float:
+	if surfaces.is_empty():
+		return 0.0
+	var total := 0.0
+	for surface in surfaces:
+		total += surface.command
+	return total / surfaces.size()

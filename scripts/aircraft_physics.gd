@@ -38,6 +38,19 @@ var is_airbrake_deployed = false
 @export var ground_steering_torque: float = 4000.0
 var current_yaw_input: float = 0.0
 
+@export_group("Brake turn")
+## Virata in frenata: con l'aerofreno in volo l'aereo gira piu' stretto, come quando
+## si rallenta per chiudere una virata. Moltiplica l'autorita' del beccheggio (1 = nessun aiuto).
+@export var brake_turn_authority : float = 1.8
+## Autorita' minima garantita in frenata: rallentando i comandi non diventano "molli".
+## (Fuori dalla frenata l'autorita' scala con velocita'^2.)
+@export_range(0.0, 1.2) var brake_turn_min_authority : float = 0.6
+## Moltiplicatore della velocita' con cui la traiettoria segue il muso in frenata.
+@export var brake_turn_alignment : float = 1.6
+## Quanto in fretta l'effetto entra ed esce (1/s): 3 = circa un terzo di secondo.
+@export var brake_turn_blend_rate : float = 3.0
+var brake_turn_amount : float = 0.0 # 0..1, quanto e' attiva la virata in frenata (leggibile da HUD)
+
 signal warning_triggered(message: String)
 signal stall_state_changed(stalled: bool)
 
@@ -163,6 +176,13 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	# L'autorita' dei comandi dipende dal flusso d'aria sulle superfici
 	var speed_ratio := forward_air_speed / reference_speed
 	var control_authority := clampf(speed_ratio * speed_ratio, 0.02, 1.2)
+
+	# Virata in frenata: entra in modo graduale e solo in volo (a terra l'aerofreno frena e basta)
+	var brake_target := 1.0 if is_airbrake_deployed and state.get_contact_count() == 0 else 0.0
+	brake_turn_amount = move_toward(brake_turn_amount, brake_target, brake_turn_blend_rate * state.step)
+	var braking_authority := maxf(control_authority, brake_turn_min_authority) * brake_turn_authority
+	control_authority = lerpf(control_authority, braking_authority, brake_turn_amount)
+
 	state.apply_torque(global_transform.basis.x * -current_pitch_input * pitch_torque * control_authority)
 
 	# --- COPPIE DI STALLO (muso che cade, caduta d'ala, buffeting) ---
@@ -176,7 +196,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 	if speed > 2.0:
 		var target_velocity := forward_dir * speed
-		var alignment := slip_alignment_factor * (1.0 - stall_amount)
+		var brake_align := lerpf(1.0, brake_turn_alignment, brake_turn_amount)
+		var alignment := slip_alignment_factor * brake_align * (1.0 - stall_amount)
 		state.linear_velocity = current_velocity.lerp(target_velocity, alignment * state.step)
 
 	if state.get_contact_count() > 0 and current_yaw_input != 0.0:

@@ -1,6 +1,4 @@
-res://scenes/player.tscn
+res://test.tscn
 res://assets/sky_env.tres
 res://shaders/ocean.gdshader
-res://scripts/player_ui.gd
-res://scripts/weight_balance_panel.gd
-res://scripts/aircraft_controller.gd
+res://scenes/levels/cargo_test.tscn
