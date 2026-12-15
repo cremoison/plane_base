@@ -26,6 +26,7 @@ var _editors: Array[Dictionary] = [] # {node, prop, type, ctrls}
 var _baseline: Dictionary = {} # valori all'avvio (per il reset e le differenze)
 var _refresh_timer: float = 0.0
 var _prev_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
+var _controller: AircraftController # trovato in automatico tra i figli dell'aereo
 
 # Carico
 var _cargo_items: Array[Dictionary] = [] # {name, mass, pos}
@@ -34,6 +35,7 @@ var _cargo_mass: SpinBox
 var _cargo_pos: Array[SpinBox] = []
 var _cargo_list: ItemList
 var _cargo_info: Label
+var _pilot_cb: CheckBox
 var _show_markers: bool = true
 var _com_marker: MeshInstance3D
 var _cargo_markers: Array[MeshInstance3D] = []
@@ -57,6 +59,7 @@ func _ready() -> void:
 
 func _late_init() -> void:
 	DirAccess.make_dir_recursive_absolute(PRESET_DIR)
+	_controller = _find_controller(aircraft)
 	_baseline = _snapshot()
 	_build_ui()
 	_panel.visible = false
@@ -120,10 +123,23 @@ func _targets() -> Array[Node]:
 	var list: Array[Node] = [aircraft]
 	for s in aircraft.aero_surfaces:
 		list.append(s)
+	if _controller:
+		list.append(_controller)
 	for n in extra_nodes:
-		if n != null:
+		if n != null and not list.has(n):
 			list.append(n)
 	return list
+
+
+# Primo AircraftController tra i discendenti dell'aereo (se c'e')
+func _find_controller(node: Node) -> AircraftController:
+	for child in node.get_children():
+		if child is AircraftController:
+			return child
+		var found := _find_controller(child)
+		if found:
+			return found
+	return null
 
 
 func _node_key(node: Node) -> String:
@@ -134,10 +150,15 @@ func _node_key(node: Node) -> String:
 func _tunable_props(node: Object) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var group := ""
+	var main_group := ""
 	for p in node.get_property_list():
 		var usage: int = p["usage"]
 		if (usage & PROPERTY_USAGE_GROUP) != 0:
-			group = p["name"]
+			main_group = p["name"]
+			group = main_group
+			continue
+		if (usage & PROPERTY_USAGE_SUBGROUP) != 0:
+			group = main_group + " / " + str(p["name"]) if p["name"] != "" else main_group
 			continue
 		if (usage & PROPERTY_USAGE_CATEGORY) != 0:
 			continue
@@ -169,9 +190,9 @@ func _snapshot() -> Dictionary:
 
 func _set_prop(node: Object, prop: String, value) -> void:
 	node.set(prop, value)
-	# _mass viene letta da AircraftPhysics solo in _ready: va propagata a mano
-	if node == aircraft and prop == "_mass":
-		aircraft.base_mass = float(value)
+	# massa e pilota vengono letti da AircraftPhysics solo in _ready: vanno propagati a mano
+	if node == aircraft and prop in ["_mass", "pilot_mass", "pilot_position", "pilot_aboard"]:
+		aircraft.update_mass_balance()
 		_apply_cargo()
 
 
@@ -251,6 +272,8 @@ func _build_ui() -> void:
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_tabs)
 	_tabs.add_child(_build_props_tab())
+	if _controller:
+		_tabs.add_child(_build_controls_tab())
 	_tabs.add_child(_build_surfaces_tab())
 	_tabs.add_child(_build_cargo_tab())
 	_tabs.add_child(_build_presets_tab())
@@ -295,11 +318,37 @@ func _build_props_tab() -> Control:
 	var body := _make_section(box, "AircraftPhysics (" + str(aircraft.name) + ")", true)
 	_add_prop_rows(body, aircraft)
 	for n in extra_nodes:
-		if n == null:
+		if n == null or n == _controller: # il controller ha la sua scheda "Comandi"
 			continue
 		var b := _make_section(box, str(n.name), false)
 		_add_prop_rows(b, n)
 	return scroll
+
+
+# Sensibilita' degli assi, manetta e altri parametri dell'AircraftController
+func _build_controls_tab() -> Control:
+	var scroll := _make_scroll("Comandi")
+	var box := scroll.get_child(0) as VBoxContainer
+
+	var hint := Label.new()
+	hint.text = "Sensibilita': 1 = normale, < 1 = piu' morbido, > 1 = piu' reattivo."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(hint)
+
+	_add_prop_rows(box, _controller)
+
+	var reset_btn := Button.new()
+	reset_btn.text = "Sensibilita' a 1"
+	reset_btn.pressed.connect(_on_reset_sensitivity_pressed)
+	box.add_child(reset_btn)
+	return scroll
+
+
+func _on_reset_sensitivity_pressed() -> void:
+	for prop in ["pitch_sensitivity", "roll_sensitivity", "yaw_sensitivity"]:
+		_set_prop(_controller, prop, 1.0)
+	_refresh_editors(false)
+	_set_status("Sensibilita' degli assi riportate a 1.")
 
 
 func _build_surfaces_tab() -> Control:
@@ -352,8 +401,15 @@ func _make_prop_row(node: Object, p: Dictionary) -> Control:
 		TYPE_FLOAT, TYPE_INT:
 			var sb := _make_spin(p, float(value), 140.0)
 			sb.value_changed.connect(_on_spin_changed.bind(node, pname, ptype))
-			row.add_child(sb)
 			ctrls.append(sb)
+			# Con un @export_range aggiunge uno slider (ctrls[1]) legato allo SpinBox
+			var slider := _make_range_slider(p, float(value))
+			if slider:
+				slider.value_changed.connect(sb.set_value)
+				sb.value_changed.connect(slider.set_value_no_signal)
+				row.add_child(slider)
+				ctrls.append(slider)
+			row.add_child(sb)
 		TYPE_VECTOR3:
 			var vec: Vector3 = value
 			for i in 3:
@@ -383,6 +439,23 @@ func _make_spin(p: Dictionary, value: float, width: float) -> SpinBox:
 	sb.custom_minimum_size = Vector2(width, 0)
 	sb.set_value_no_signal(value)
 	return sb
+
+
+func _make_range_slider(p: Dictionary, value: float) -> HSlider:
+	if p["hint"] != PROPERTY_HINT_RANGE:
+		return null
+	var parts := String(p["hint_string"]).split(",")
+	if parts.size() < 2 or not parts[0].is_valid_float() or not parts[1].is_valid_float():
+		return null
+	var slider := HSlider.new()
+	slider.min_value = float(parts[0])
+	slider.max_value = float(parts[1])
+	slider.step = float(parts[2]) if parts.size() >= 3 and parts[2].is_valid_float() else 0.0
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.custom_minimum_size = Vector2(120, 0)
+	slider.set_value_no_signal(value)
+	return slider
 
 
 func _auto_step(v: float) -> float:
@@ -425,6 +498,8 @@ func _refresh_editors(skip_focused: bool) -> void:
 				if skip_focused and sb.get_line_edit().has_focus():
 					continue
 				sb.set_value_no_signal(float(v))
+				if ctrls.size() > 1:
+					(ctrls[1] as HSlider).set_value_no_signal(float(v))
 			TYPE_VECTOR3:
 				var vec: Vector3 = v
 				for i in 3:
@@ -532,6 +607,12 @@ func _build_cargo_tab() -> Control:
 	btn_row.add_child(clr_btn)
 	box.add_child(btn_row)
 
+	_pilot_cb = CheckBox.new()
+	_pilot_cb.text = "Pilota a bordo (massa e posizione nella scheda Aereo, gruppo Pilot)"
+	_pilot_cb.button_pressed = aircraft.pilot_aboard
+	_pilot_cb.toggled.connect(_on_pilot_toggled)
+	box.add_child(_pilot_cb)
+
 	_cargo_info = Label.new()
 	_cargo_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_cargo_info)
@@ -563,10 +644,15 @@ func _on_add_cargo() -> void:
 
 func _on_remove_cargo() -> void:
 	var sel := _cargo_list.get_selected_items()
-	if sel.is_empty():
+	if sel.is_empty() or sel[0] >= _cargo_items.size(): # la riga del pilota non si rimuove
 		return
 	_cargo_items.remove_at(sel[0])
 	_apply_cargo()
+
+
+func _on_pilot_toggled(on: bool) -> void:
+	_set_prop(aircraft, "pilot_aboard", on)
+	_refresh_editors(false)
 
 
 func _on_clear_cargo() -> void:
@@ -610,6 +696,14 @@ func _refresh_cargo_list() -> void:
 	for it in _cargo_items:
 		var pos: Vector3 = it["pos"]
 		_cargo_list.add_item("%s: %.0f kg a (%.2f, %.2f, %.2f) m" % [it["name"], it["mass"], pos.x, pos.y, pos.z])
+	# Il pilota e' un carico fisso: sempre in fondo, non selezionabile (Svuota/Rimuovi non lo toccano)
+	var pp := aircraft.pilot_position
+	var idx := _cargo_list.add_item("Pilota (fisso%s): %.0f kg a (%.2f, %.2f, %.2f) m" % [
+		"" if aircraft.pilot_aboard else ", NON a bordo", aircraft.pilot_mass, pp.x, pp.y, pp.z])
+	_cargo_list.set_item_selectable(idx, false)
+	_cargo_list.set_item_custom_fg_color(idx, Color(1.0, 0.8, 0.4) if aircraft.pilot_aboard else Color(0.5, 0.5, 0.5))
+	if _pilot_cb:
+		_pilot_cb.set_pressed_no_signal(aircraft.pilot_aboard)
 
 	var shift := aircraft.center_of_mass - aircraft.base_com
 	var mass_ratio := 1.0
@@ -631,6 +725,11 @@ func _update_cargo_markers() -> void:
 		aircraft.add_child(marker)
 		marker.position = aircraft.base_com + (it["pos"] as Vector3)
 		_cargo_markers.append(marker)
+	if aircraft.pilot_aboard and aircraft.pilot_mass > 0.0:
+		var pm := _make_marker(Color(1.0, 0.8, 0.4, 0.85), 0.15)
+		aircraft.add_child(pm)
+		pm.position = aircraft.base_com + aircraft.pilot_position
+		_cargo_markers.append(pm)
 	_update_marker_visibility()
 
 

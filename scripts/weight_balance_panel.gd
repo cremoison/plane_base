@@ -244,8 +244,9 @@ func _draw_base() -> void:
 	else:
 		_text_right(c, Vector2(low_res.x - 4, 10), "EMPTY", C_DIM)
 
-	# Barra 1: spostamento del baricentro rispetto all'aereo scarico
-	var shift := aircraft.center_of_mass - aircraft.base_com
+	# Barra 1: spostamento del baricentro rispetto all'aereo scarico con il pilota a bordo
+	# (senza pilota, es. dopo l'eiezione, l'aereo risulta pesante di coda)
+	var shift: Vector3 = aircraft.center_of_mass - aircraft.reference_com
 	var cg_status := "BALANCED"
 	var cg_color := C_OK
 	if absf(shift.x) > 0.08 and absf(shift.x) > absf(shift.z):

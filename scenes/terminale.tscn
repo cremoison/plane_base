@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://d2pclfqm7bo1s"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xaub4"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_pvgat"]
+radius = 5.273608
+
+[node name="terminale" type="MeshInstance3D" unique_id=1565534430]
+mesh = SubResource("CylinderMesh_xaub4")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=1467954602]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=656497606]
+shape = SubResource("SphereShape3D_pvgat")
+
+[node name="Label3D" type="Label3D" parent="." unique_id=1094784472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2329073, 0)
+billboard = 1
+text = "terminal
+"

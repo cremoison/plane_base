@@ -58,6 +58,12 @@ var _input : float = 0.0 # input grezzo del giocatore (-1..1)
 var _hold : float = 0.0 # "da quanto" e' premuto, con segno (-1..1, 1 = ramp_time raggiunto)
 var _max_angle_deg : float = 0.0
 
+# Modalita' servo (autopilota): il comando insegue direttamente un valore, senza la
+# risposta progressiva pensata per il giocatore. Velocita' del servo in comando/s.
+var _servo_active : bool = false
+var _servo_target : float = 0.0
+var _servo_rate : float = 2.0
+
 func _ready():
     if Engine.is_editor_hint():
         _setup_gizmo()
@@ -69,14 +75,27 @@ func _ready():
 func _physics_process(delta: float) -> void:
     if Engine.is_editor_hint() or not is_control_surface:
         return
-    _hold = _update_hold(_hold, _input, delta)
-    command = _shape(_hold) * control_authority
+    if _servo_active:
+        _hold = 0.0 # al ritorno del giocatore la risposta progressiva riparte da zero
+        command = move_toward(command, _servo_target * control_authority, _servo_rate * delta)
+    else:
+        _hold = _update_hold(_hold, _input, delta)
+        command = _shape(_hold) * control_authority
     flap_angle = deg_to_rad(command * _max_angle_deg * input_multiplier)
 
 ## Comando del giocatore (-1..1) e escursione massima attuale in gradi.
 ## La superficie si muove da sola verso il comando, con la risposta progressiva.
 func set_control_input(input: float, max_angle_deg: float) -> void:
+    _servo_active = false
     _input = clampf(input, -1.0, 1.0)
+    _max_angle_deg = max_angle_deg
+
+## Comando dell'autopilota (-1..1): il servo lo insegue a rate comando/s, senza risposta
+## progressiva. Resta attivo finche' non arriva di nuovo set_control_input().
+func set_servo_input(target: float, max_angle_deg: float, rate: float) -> void:
+    _servo_active = true
+    _servo_target = clampf(target, -1.0, 1.0)
+    _servo_rate = rate
     _max_angle_deg = max_angle_deg
 
 # Fa avanzare il tempo di pressione verso l'input:

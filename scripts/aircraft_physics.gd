@@ -8,8 +8,28 @@ class_name AircraftPhysics
 @export var air_density : float = 1.225 # kg/m^3
 @export var pitch_torque : float = 20000.0
 var current_pitch_input : float = 0.0
-@export var is_engine_on : bool = true
+## Unica fonte di verita' sullo stato del motore (AircraftController legge e scrive questa).
+## A motore spento non c'e' alcuna spinta. Se l'aereo PARTE a motore spento e' anche fermo:
+## la linear_velocity iniziale della scena (partenza in volo) vale solo a motore acceso.
+@export var is_engine_on : bool = true:
+	set(v):
+		is_engine_on = v
+		if not v:
+			thrust = 0.0
 @export var _mass : float = 1000.0 # kg
+
+@export_group("Pilot")
+## Il pilota e' un carico a parte: si somma a quello di load_cargo() e non viene tolto
+## quando il carico si svuota. Per toglierlo (es. eiezione) usa eject_pilot() o pilot_aboard.
+@export var pilot_aboard : bool = true:
+	set(v):
+		pilot_aboard = v
+		if is_node_ready() and not Engine.is_editor_hint():
+			update_mass_balance()
+@export var pilot_mass : float = 85.0 # kg
+## Posizione del pilota rispetto al baricentro dell'aereo vuoto (assi dell'aereo, -Z = muso).
+@export var pilot_position : Vector3 = Vector3(0.0, 0.0, -5.0)
+@export_group("")
 
 @export_group("Aerodynamics & Stall")
 @export var reference_speed : float = 40.0 # Velocita' (m/s) a cui il pitch_torque e' al 100%
@@ -56,8 +76,11 @@ signal stall_state_changed(stalled: bool)
 
 var environment_wind: Vector3 = Vector3.ZERO
 
-var base_mass: float 
-var base_com: Vector3
+var base_mass: float # aereo vuoto (senza pilota ne' carico)
+var base_com: Vector3 # baricentro dell'aereo vuoto (quello impostato nella scena)
+## Baricentro "di progetto": aereo vuoto + pilota, senza carico. E' il riferimento del
+## bilanciamento (il pilota serve proprio a bilanciare l'aereo), anche dopo l'eiezione.
+var reference_com: Vector3
 var current_cargo: CargoConfig
 
 var aero_surfaces : Array[AeroSurface] = []
@@ -75,12 +98,19 @@ var _com_gizmo: MeshInstance3D
 
 func _ready() -> void:
 	base_mass = _mass
-	mass = base_mass
 	base_com = center_of_mass
 
 	if Engine.is_editor_hint():
+		# in editor non tocca mass/center_of_mass, altrimenti finirebbero salvati nella scena
+		reference_com = base_com
 		_setup_com_gizmo()
 	else:
+		update_mass_balance()
+		if not is_engine_on:
+			# motore spento all'avvio: niente spinta ne' velocita' di lancio, l'aereo e' fermo
+			thrust = 0.0
+			linear_velocity = Vector3.ZERO
+			angular_velocity = Vector3.ZERO
 		if _com_gizmo:
 			_com_gizmo.queue_free() 
 		find_aero_surfaces(self)
@@ -90,15 +120,44 @@ func _ready() -> void:
 		MissionManager.order_completed.connect(_on_order_ended)
 		MissionManager.order_abandoned.connect(_on_order_ended)
 
+## Il carico (cargo.com_shift) e' relativo all'aereo vuoto, come prima.
+## Il pilota si aggiunge sopra e non viene toccato da load_cargo(null).
 func load_cargo(cargo: CargoConfig) -> void:
 	current_cargo = cargo
+	update_mass_balance()
 
+
+## Ricalcola massa e baricentro: aereo vuoto + carico + pilota (se a bordo).
+## Da chiamare se cambiano _mass, pilot_mass o pilot_position a runtime.
+func update_mass_balance() -> void:
+	base_mass = _mass
+
+	# aereo vuoto + carico (com_shift e' gia' normalizzato su base_mass + added_mass)
+	var m := base_mass
+	var com := base_com
 	if current_cargo:
-		mass = base_mass + current_cargo.added_mass
-		center_of_mass = base_com + current_cargo.com_shift
-	else:
-		mass = base_mass
-		center_of_mass = base_com
+		m += current_cargo.added_mass
+		com += current_cargo.com_shift
+
+	# pilota: media pesata con il resto
+	var pilot_point := base_com + pilot_position
+	if pilot_aboard and pilot_mass > 0.0:
+		com = (com * m + pilot_point * pilot_mass) / (m + pilot_mass)
+		m += pilot_mass
+
+	var ref_mass := base_mass + pilot_mass
+	reference_com = (base_com * base_mass + pilot_point * pilot_mass) / ref_mass if ref_mass > 0.0 else base_com
+
+	mass = maxf(m, 0.001)
+	center_of_mass = com
+
+
+## Il pilota abbandona l'aereo (emergenza): la sua massa sparisce dal bilanciamento.
+func eject_pilot() -> void:
+	if not pilot_aboard:
+		return
+	pilot_aboard = false
+	warning_triggered.emit("PILOTA EIETTATO")
 
 func _process(_delta: float) -> void:
 	# Aggiorna la posizione della pallina nell'editor in tempo reale
@@ -143,7 +202,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		return
 
 	var forward_dir := -global_transform.basis.z
-	var thrust_force : Vector3 = forward_dir * thrust if is_engine_on else Vector3.ZERO
+	var thrust_force : Vector3 = forward_dir * thrust if is_engine_on and thrust > 0.0 else Vector3.ZERO
 
 	# Forze aerodinamiche allo stato attuale
 	var aero_now := _calculate_aero(state, state.linear_velocity, state.angular_velocity)
@@ -175,7 +234,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	# --- COMANDO DI PITCH ---
 	# L'autorita' dei comandi dipende dal flusso d'aria sulle superfici
 	var speed_ratio := forward_air_speed / reference_speed
-	var control_authority := clampf(speed_ratio * speed_ratio, 0.02, 1.2)
+	# (nessun minimo: senza aria sulle superfici, es. fermi a terra, il comando non fa nulla)
+	var control_authority := clampf(speed_ratio * speed_ratio, 0.0, 1.2)
 
 	# Virata in frenata: entra in modo graduale e solo in volo (a terra l'aerofreno frena e basta)
 	var brake_target := 1.0 if is_airbrake_deployed and state.get_contact_count() == 0 else 0.0
@@ -201,7 +261,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		state.linear_velocity = current_velocity.lerp(target_velocity, alignment * state.step)
 
 	if state.get_contact_count() > 0 and current_yaw_input != 0.0:
-		var steering_damping := clampf(15.0 / (speed + 1.0), 0.1, 1.0)
+		# il ruotino sterza solo se l'aereo rotola: da fermo non gira su se stesso
+		var rolling := clampf(speed / 3.0, 0.0, 1.0)
+		var steering_damping := clampf(15.0 / (speed + 1.0), 0.1, 1.0) * rolling
 		var up_direction := global_transform.basis.y
 		state.apply_torque(up_direction * -current_yaw_input * ground_steering_torque * steering_damping)
 
