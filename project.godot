@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="plane"
-run/main_scene="uid://ddxnksqiifnbk"
+run/main_scene="uid://cjobk7w7dglh0"
 config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/show_image=false
 config/icon="res://icon.svg"

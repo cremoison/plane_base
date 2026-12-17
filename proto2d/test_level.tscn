@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://dgrnelffkhhnq"]
+
+[ext_resource type="Texture2D" uid="uid://c35m0twthle63" path="res://icon.svg" id="1_f07h2"]
+[ext_resource type="Texture2D" uid="uid://b8nr2yc0p2gc0" path="res://proto2d/lionello-delpiccolo-qEswHvOmi1c-unsplash.jpg" id="1_m3hb5"]
+[ext_resource type="Script" uid="uid://drsbklo61mxrw" path="res://proto2d/player.gd" id="2_plyr"]
+[ext_resource type="Script" uid="uid://rylmajvcktc1" path="res://proto2d/airport.gd" id="2_potr8"]
+[ext_resource type="Script" uid="uid://ql5443nwpysn" path="res://scripts/resources/order_config.gd" id="3_rxgt4"]
+[ext_resource type="Script" uid="uid://cgd71g7ws4ibh" path="res://scripts/resources/airport_config.gd" id="4_uyv8i"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_m3hb5"]
+load_path = "res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex"
+
+[sub_resource type="Resource" id="Resource_l1ri5"]
+script = ExtResource("3_rxgt4")
+title = "sgdjhfk"
+desc = "fdsuhfkjdsnf"
+id = 1
+destination = "asdjkfdsajd"
+metadata/_custom_type_script = "uid://ql5443nwpysn"
+
+[sub_resource type="Resource" id="Resource_potr8"]
+script = ExtResource("4_uyv8i")
+available_orders = Array[ExtResource("3_rxgt4")]([SubResource("Resource_l1ri5")])
+metadata/_custom_type_script = "uid://cgd71g7ws4ibh"
+
+[node name="Node2D" type="Node2D" unique_id=588579892]
+
+[node name="bg" type="Sprite2D" parent="." unique_id=1369822674]
+texture_repeat = 2
+position = Vector2(507, 322)
+texture = ExtResource("1_m3hb5")
+region_enabled = true
+region_rect = Rect2(-20000, -20000, 40000, 40000)
+
+[node name="airport1" type="Sprite2D" parent="." unique_id=1656612909 node_paths=PackedStringArray("player")]
+modulate = Color(1, 0.75, 0, 1)
+position = Vector2(1225, 59)
+texture = SubResource("CompressedTexture2D_m3hb5")
+script = ExtResource("2_potr8")
+airport = SubResource("Resource_potr8")
+player = NodePath("../player")
+
+[node name="player" type="Node2D" parent="." unique_id=791340745]
+position = Vector2(576, 324)
+script = ExtResource("2_plyr")
+turn_speed = 1.0
+turn_accel = 10.0
+
+[node name="Camera2D" type="Camera2D" parent="player" unique_id=746740686]
+ignore_rotation = false
+zoom = Vector2(0.61, 0.61)
+
+[node name="Sprite2D" type="Sprite2D" parent="player" unique_id=1469469851]
+texture = ExtResource("1_f07h2")

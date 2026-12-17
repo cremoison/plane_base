@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dmd4dk0a66b7y"]
+
+[ext_resource type="PackedScene" uid="uid://cjobk7w7dglh0" path="res://player.tscn" id="1_u52ul"]
+[ext_resource type="Environment" uid="uid://bgj81dw0qoghi" path="res://assets/sky_env.tres" id="2_vonw3"]
+
+[node name="Node3D" type="Node3D" unique_id=965648338]
+
+[node name="Player" parent="." unique_id=740888521 instance=ExtResource("1_u52ul")]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=890769914]
+size = Vector3(1000, 0.1, 1000)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=627323962]
+environment = ExtResource("2_vonw3")
